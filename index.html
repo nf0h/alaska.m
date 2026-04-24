@@ -1,1 +1,913 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>alaska Mechanic</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('"C:\Users\mrnai\Pictures\Pngtreevector_of_eagle_hold_the_6058997_copy-removebg-preview_-_212.png"');
+            background-size: 100% 100%;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .header-logo {
+            position: fixed;
+            top: 85px;
+            right: 48px;
+            width: 252px;
+            height: 252px;
+            z-index: 1000;
+        }
+
+        .header-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header-logo-left {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 400px;
+            height: 400px;
+            z-index: 1000;
+        }
+
+        .header-logo-left img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .section {
+            background: linear-gradient(135deg, #757575 0%, #424242 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 80px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section h2 {
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #ffffff;
+            padding-bottom: 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s;
+        }
+
+        .section h2:hover {
+            opacity: 0.8;
+        }
+
+        .section h2::after {
+            content: ' ▼';
+            font-size: 0.8em;
+            transition: transform 0.3s;
+        }
+
+        .section.collapsed h2::after {
+            transform: rotate(-90deg);
+        }
+
+        .section-content {
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 5000px;
+            opacity: 1;
+        }
+
+        .section.collapsed .section-content {
+            max-height: 0;
+            opacity: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        select, input[type="text"], input[type="number"], input[type="time"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            direction: rtl;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            background: #000000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            background: #2d2d2d;
+            border: 2px solid #ffffff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            min-height: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #ffffff;
+            text-align: center;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .unit-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .unit-item input {
+            flex: 1;
+        }
+
+        .remove-unit {
+            background: #000000;
+            padding: 8px 15px;
+            font-size: 0.9em;
+        }
+
+        .add-unit-btn {
+            background: #000000;
+            margin-bottom: 15px;
+        }
+
+        .report-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-logo-left">
+            <img src="animated AT GIF.gif" alt="AT Logo">
+        </div>
+        <div class="header-logo">
+            <img src="logo grey.png" alt="Logo">
+        </div>
+
+        <!-- Field Operations Section -->
+        <div class="section collapsed">
+            <h2 onclick="toggleSection(this)">⚙️ اسمك الميداني ⚙️</h2>
+            
+            <div class="section-content">
+            <div class="form-group">
+                <label>المسمى الميداني</label>
+                <input type="text" id="fieldName" placeholder="مثال: عبدالرحمن الحقباني">
+            </div>
+
+            <div class="form-group">
+                <label>الكود</label>
+                <input type="text" id="fieldCode" placeholder="مثال: (G-118)">
+            </div>
+
+            <div class="form-group">
+                <label>اختر رتبتك</label>
+                <select id="rank">
+                    <option value="">-- اختر الرتبة --</option>
+                    <option value="فني">فني</option>
+                    <option value="اشراف منطقه">اشراف منطقه</option>
+                    <option value="اشراف عام">اشراف عام</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="technicianAreas" style="display: none;">
+                <label>اختر المنطقة</label>
+                <select id="techArea">
+                    <option value="">-- اختر المنطقة --</option>
+                    <option value="لوس">لوس</option>
+                    <option value="ساندي">ساندي</option>
+                    <option value="بوليتو">بوليتو</option>
+                    <option value="فني ميناء">فني ميناء</option>
+                    <option value="الموجه الميداني">الموجه الميداني</option>
+                    <option value="نائب الموجه الميداني">نائب الموجه الميداني</option>
+                    <option value="مركز الإتصالات">مركز الإتصالات</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="areaGroup">
+                <label>اختر توجيهك</label>
+                <select id="area">
+                    <option value="">-- اختر التوجيه --</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="fleetGroup" style="display: none;">
+                <label>هل تريد إضافة خدمة الأسطول؟</label>
+                <select id="fleet">
+                    <option value="">-- اختر خدمة الاسطول --</option>
+                    <option value="اسطول لوس">اسطول لوس</option>
+                    <option value="اسطول ساندي">اسطول ساندي</option>
+                    <option value="اسطول بوليتو">اسطول بوليتو</option>
+                    <option value="اسطول جزيرة">اسطول جزيرة</option>
+                    <option value="اسطول متوسط لوس">اسطول متوسط لوس</option>
+                    <option value="اسطول متوسط ساندي">اسطول متوسط ساندي</option>
+                    <option value="اسطول متوسط بوليتو">اسطول متوسط بوليتو</option>
+                    <option value="اسطول متوسط جزيرة">اسطول متوسط جزيرة</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="portGroup" style="display: none;">
+                <label>فني ميناء</label>
+                <select id="port">
+                    <option value="">-- اختر الميناء --</option>
+                    <option value="ميناء لوس">ميناء لوس</option>
+                    <option value="ميناء بوليتو">ميناء بوليتو</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="controlGroup" style="display: none;">
+                <label>اختر نوع وحدة التحكم</label>
+                <select id="control">
+                    <option value="">-- اختر نوع وحدة التحكم --</option>
+                    <option value="فني مركز تحكم">فني مركز تحكم</option>
+                    <option value="فني خدمات طرق">فني خدمات طرق</option>
+                    <option value="مسؤول تحكم">مسؤول تحكم</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="codeGroup" style="display: none;">
+                <label>كود المعتمد</label>
+                <select id="code">
+                    <option value="">-- اختر كود المعتمد --</option>
+                    <option value="CD">CD</option>
+                    <option value="CC">CC</option>
+                    <option value="CB">CB</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button onclick="showFieldName()">🗞 اضغط هنا لأظهار اسمك 🗞</button>
+                <button onclick="copyFieldName()">🔗 اضغط هنا للنسخ 🔗</button>
+            </div>
+
+            <div id="fieldResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- Employment Guidelines Section -->
+        <div class="section collapsed">
+            <h2 onclick="toggleSection(this)">📜 توجيهات التوظيف 📜</h2>
+            
+            <div class="section-content">
+            <h3>📌 اختصر توجيهك في التوظيف 📌</h3>
+            
+            <div class="form-group">
+                <label>ادخل اسمك</label>
+                <input type="text" id="userName" placeholder="مثال: (عبدالرحمن الحقباني)">
+            </div>
+
+            <div class="form-group">
+                <label>كودك الميداني</label>
+                <input type="text" id="userFieldCode" placeholder="مثال: G-118">
+            </div>
+            
+            <div class="form-group">
+                <label>اختار توجيهك حسب التقرير:</label>
+                <select id="employment">
+                    <option value="">-- اختر توجيهك --</option>
+                    <option value="نائب مدير قسم شؤون التوظيف">نائب مدير قسم شؤون التوظيف</option>
+                    <option value="اشراف التوظيف">اشراف التوظيف</option>
+                    <option value="مسؤول المقابلة 1">مسؤول المقابلة 1</option>
+                    <option value="مسؤول المقابلة 2">مسؤول المقابلة 2</option>
+                    <option value="مسؤول المقابلة 3">مسؤول المقابلة 3</option>
+                    <option value="مسؤول المقابلة 4">مسؤول المقابلة 4</option>
+                    <option value="مسؤول المقابلة 5">مسؤول المقابلة 5</option>
+                    <option value="نائب مسؤول مقابله 1">نائب مسؤول مقابله 1</option>
+                    <option value="نائب مسؤول مقابله 2">نائب مسؤول مقابله 2</option>
+                    <option value="نائب مسؤول مقابله 3">نائب مسؤول مقابله 3</option>
+                    <option value="نائب مسؤول مقابله 4">نائب مسؤول مقابله 4</option>
+                    <option value="نائب مسؤول مقابله 5">نائب مسؤول مقابله 5</option>
+                    <option value="مسؤول تنظيم 1">مسؤول تنظيم 1</option>
+                    <option value="مسؤول تنظيم 2">مسؤول تنظيم 2</option>
+                    <option value="مسؤول تنظيم 3">مسؤول تنظيم 3</option>
+                    <option value="مسؤول تنظيم 4">مسؤول تنظيم 4</option>
+                    <option value="تنظيم 1">تنظيم 1</option>
+                    <option value="تنظيم 2">تنظيم 2</option>
+                    <option value="تنظيم 3">تنظيم 3</option>
+                    <option value="تنظيم 4">تنظيم 4</option>
+                    <option value="باص 1">باص 1</option>
+                    <option value="باص 2">باص 2</option>
+                    <option value="باص 3">باص 3</option>
+                    <option value="باص 4">باص 4</option>
+                </select>
+            </div>
+
+            <div class="button-group">
+                <button onclick="showEmploymentName()">🗞 اضغط هنا لأظهار اسمك 🗞</button>
+                <button onclick="copyEmploymentName()">🔗 اضغط هنا للنسخ 🔗</button>
+            </div>
+
+            <div id="employmentResult" class="result-box"></div>
+            </div>
+        </div>
+
+        <!-- Mechanical Garage Report Section -->
+        <div class="section collapsed">
+            <h2 onclick="toggleSection(this)">التقرير الميداني</h2>
+            
+            <div class="section-content">
+            <div class="form-group">
+                <label>رقم التقرير:</label>
+                <input type="text" id="reportNumber" placeholder="أدخل رقم التقرير">
+            </div>
+
+            <div class="form-group time-inputs">
+                <div>
+                    <label>من الساعة:</label>
+                    <input type="text" id="timeFrom" placeholder="">
+                    <select id="periodFrom" style="margin-top: 10px;">
+                        <option value="ص">ص</option>
+                        <option value="م">م</option>
+                    </select>
+                </div>
+                <div>
+                    <label>حتى الساعة:</label>
+                    <input type="text" id="timeTo" placeholder="">
+                    <select id="periodTo" style="margin-top: 10px;">
+                        <option value="ص">ص</option>
+                        <option value="م">م</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="report-section">
+                <div class="form-group">
+                    <label>قيادة الكراج:</label>
+                    <div id="garageLeader"></div>
+                    <button class="add-unit-btn" onclick="addUnit('garageLeader')">إضافة وحدة</button>
+                </div>
+
+
+                <div class="form-group">
+                    <label>المشرف العام:</label>
+                    <div id="generalSupervisor"></div>
+                    <button class="add-unit-btn" onclick="addUnit('generalSupervisor')">إضافة وحدة</button>
+                </div>
+
+
+                <div class="form-group">
+                    <label>مشرفين المناطق:</label>
+                    <div id="areaSupervisors"></div>
+                    <button class="add-unit-btn" onclick="addUnit('areaSupervisors')">إضافة وحدة</button>
+                </div>
+
+
+                <div class="form-group">
+                    <label>الموجه:</label>
+                    <div id="operations"></div>
+                    <button class="add-unit-btn" onclick="addUnit('operations')">إضافة وحدة</button>
+                </div>
+
+                <div class="form-group">
+                    <label>نائب الموجه:</label>
+                    <div id="deputyOperations"></div>
+                    <button class="add-unit-btn" onclick="addUnit('deputyOperations')">إضافة وحدة</button>
+                </div>
+
+                <div class="form-group">
+                    <label>مركز الاتصالات:</label>
+                    <div id="communications"></div>
+                    <button class="add-unit-btn" onclick="addUnit('communications')">إضافة وحدة</button>
+                </div>
+
+                <div class="form-group">
+                    <label>المعتمدين:</label>
+                    <div id="ladiesAndApproved"></div>
+                    <button class="add-unit-btn" onclick="addUnit('ladiesAndApproved')">إضافة وحدة</button>
+                </div>
+
+                <div class="form-group">
+                    <label>بوليتو:</label>
+                    <div id="polito"></div>
+                    <button class="add-unit-btn" onclick="addUnit('polito')">إضافة وحدة</button>
+                </div>
+
+                <div class="form-group">
+                    <label>ساندي:</label>
+                    <div id="sandy"></div>
+                    <button class="add-unit-btn" onclick="addUnit('sandy')">إضافة وحدة</button>
+                </div>
+
+                <div class="form-group">
+                    <label>لوس:</label>
+                    <div id="los"></div>
+                    <button class="add-unit-btn" onclick="addUnit('los')">إضافة وحدة</button>
+                </div>
+
+                <div class="form-group">
+                    <label>ميناء لوس:</label>
+                    <div id="losPort"></div>
+                    <button class="add-unit-btn" onclick="addUnit('losPort')">إضافة وحدة</button>
+                </div>
+
+
+                <div class="form-group">
+                    <label>خدمات الاسطول:</label>
+                    <select id="fleetCount">
+                        <option value="0">00</option>
+                        <option value="1">01</option>
+                        <option value="2">02</option>
+                        <option value="3">03</option>
+                        <option value="4">04</option>
+                        <option value="5">05</option>
+                        <option value="6">06</option>
+                        <option value="7">07</option>
+                        <option value="8">08</option>
+                        <option value="9">09</option>
+                        <option value="10">10</option>
+                    </select>
+                </div>
+
+
+            </div>
+
+            <div class="button-group">
+                <button onclick="updateReport()">تحديث التقرير</button>
+                <button onclick="copyReport()">نسخ التقرير</button>
+            </div>
+
+            <div id="reportResult" class="result-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let unitCounters = {};
+
+        // Toggle section collapse/expand
+        function toggleSection(header) {
+            const section = header.closest('.section');
+            section.classList.toggle('collapsed');
+        }
+
+        // Field Operations Logic
+        document.getElementById('rank').addEventListener('change', function() {
+            const rank = this.value;
+            const areaSelect = document.getElementById('area');
+            const areaGroup = document.getElementById('areaGroup');
+            const fleetGroup = document.getElementById('fleetGroup');
+            const portGroup = document.getElementById('portGroup');
+            const controlGroup = document.getElementById('controlGroup');
+            const codeGroup = document.getElementById('codeGroup');
+            const technicianAreas = document.getElementById('technicianAreas');
+
+            // Reset
+            areaSelect.innerHTML = '<option value="">-- اختر التوجيه --</option>';
+            fleetGroup.style.display = 'none';
+            portGroup.style.display = 'none';
+            controlGroup.style.display = 'none';
+            codeGroup.style.display = 'none';
+            technicianAreas.style.display = 'none';
+            document.getElementById('techArea').value = '';
+
+            if (rank === 'فني') {
+                technicianAreas.style.display = 'block';
+                areaGroup.style.display = 'none'; // إخفاء صندوق "اختر توجيهك"
+            } else if (rank === 'اشراف منطقه') {
+                areaGroup.style.display = 'block'; // إظهار صندوق "اختر توجيهك"
+                fleetGroup.style.display = 'none'; // إخفاء اختيار خدمة الأسطول
+                areaSelect.innerHTML += `
+                    <option value="اشراف منطقة لوس">اشراف منطقة لوس</option>
+                    <option value="اشراف منطقة ساندي">اشراف منطقة ساندي</option>
+                    <option value="اشراف منطقة بوليتو">اشراف منطقة بوليتو</option>
+                    <option value="اشراف منطقة بوليتو + ساندي">اشراف منطقة بوليتو + ساندي</option>
+                `;
+            } else if (rank === 'اشراف عام') {
+                areaGroup.style.display = 'none'; // إخفاء صندوق "اختر توجيهك"
+                fleetGroup.style.display = 'none'; // إخفاء اختيار خدمة الأسطول
+            } else if (rank) {
+                // لأي رتبة أخرى، إظهار صندوق "اختر توجيهك"
+                areaGroup.style.display = 'block';
+            }
+        });
+
+        document.getElementById('area').addEventListener('change', function() {
+            const area = this.value;
+            const fleetGroup = document.getElementById('fleetGroup');
+            const rank = document.getElementById('rank').value;
+            // لا تظهر خدمة الأسطول لـ "اشراف منطقه"
+            if (rank !== 'اشراف منطقه' && area && (area.includes('لوس') || area.includes('ساندي') || area.includes('بوليتو') || area.includes('جزيرة'))) {
+                fleetGroup.style.display = 'block';
+            } else {
+                fleetGroup.style.display = 'none';
+            }
+        });
+
+        document.getElementById('control').addEventListener('change', function() {
+            const control = this.value;
+            const codeGroup = document.getElementById('codeGroup');
+            if (control) {
+                codeGroup.style.display = 'block';
+            }
+        });
+
+        // إضافة G- تلقائياً قبل الكود الميداني
+        document.getElementById('fieldCode').addEventListener('input', function() {
+            let value = this.value;
+            // إزالة G- إذا كانت موجودة لتجنب التكرار
+            if (value.startsWith('G-')) {
+                value = value.substring(2);
+            }
+            // إضافة G- قبل القيمة
+            if (value) {
+                this.value = 'G-' + value;
+            }
+        });
+
+        // كودك الميداني - يبدأ دائماً بـ G- ويدخل الأرقام فقط
+        const userFieldCodeInput = document.getElementById('userFieldCode');
+        
+        // تعيين القيمة الافتراضية عند التركيز
+        userFieldCodeInput.addEventListener('focus', function() {
+            if (!this.value.startsWith('G-')) {
+                this.value = 'G-';
+            }
+        });
+
+        // معالجة الإدخال - إزالة أي شيء غير الأرقام بعد G-
+        userFieldCodeInput.addEventListener('input', function() {
+            let value = this.value;
+            
+            // إذا لم يبدأ بـ G-، أضفه
+            if (!value.startsWith('G-')) {
+                // إزالة G- إذا كانت موجودة في مكان آخر
+                value = value.replace(/G-/g, '');
+                // إزالة أي شيء غير الأرقام
+                value = value.replace(/\D/g, '');
+                this.value = 'G-' + value;
+            } else {
+                // إذا بدأ بـ G-، احتفظ بـ G- وأزل أي شيء غير الأرقام من الباقي
+                const afterG = value.substring(2);
+                const numbersOnly = afterG.replace(/\D/g, '');
+                this.value = 'G-' + numbersOnly;
+            }
+        });
+
+        // منع لصق محتوى غير صالح
+        userFieldCodeInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            const numbersOnly = pastedText.replace(/\D/g, '');
+            this.value = 'G-' + numbersOnly;
+        });
+
+        function showFieldName() {
+            const fieldName = document.getElementById('fieldName').value;
+            const fieldCode = document.getElementById('fieldCode').value;
+            const rank = document.getElementById('rank').value;
+            const area = document.getElementById('area').value;
+            const techArea = document.getElementById('techArea').value;
+            const fleet = document.getElementById('fleet').value;
+            const port = document.getElementById('port').value;
+            const control = document.getElementById('control').value;
+            const code = document.getElementById('code').value;
+
+            let name = '';
+            const parts = [];
+            
+            // حالة خاصة: فني ميناء -> يظهر فقط الرتبة + الكود
+            if (rank === 'فني' && techArea === 'فني ميناء') {
+                // الترتيب: فني ميناء | الكود
+                parts.push('فني ميناء');
+                if (fieldCode) parts.push(fieldCode);
+            } else if (rank === 'فني' && ['الموجه الميداني', 'نائب الموجه الميداني', 'مركز الإتصالات'].includes(techArea)) {
+                // حالة خاصة: الموجه الميداني، نائب الموجه الميداني، مركز الإتصالات
+                // التنسيق: الاسم | الكود | المركز
+                if (fieldName) parts.push(fieldName);
+                if (fieldCode) parts.push(fieldCode);
+                if (techArea) parts.push(techArea);
+            } else if (rank === 'اشراف منطقه') {
+                // إضافة الاسم والكود
+                if (fieldName) parts.push(fieldName);
+                if (fieldCode) parts.push(fieldCode);
+
+                if (area) parts.push(area);
+            } else if (rank === 'اشراف عام') {
+                // إضافة الاسم والكود
+                if (fieldName) parts.push(fieldName);
+                if (fieldCode) parts.push(fieldCode);
+
+                parts.push(rank);
+            } else if (rank === 'فني') {
+                // فني عادي مع منطقة
+                if (fieldName) parts.push(fieldName);
+                if (fieldCode) parts.push(fieldCode);
+
+                if (techArea) parts.push(techArea);
+            } else {
+                // أي حالات أخرى احتياطية
+                if (fieldName) parts.push(fieldName);
+                if (fieldCode) parts.push(fieldCode);
+                if (rank) parts.push(rank);
+            }
+            
+            // استخدام | كفاصل
+            name = parts.join(' | ');
+
+            const resultBox = document.getElementById('fieldResult');
+            resultBox.textContent = name || 'يرجى اختيار الخيارات';
+            resultBox.classList.add('show');
+        }
+
+        function copyFieldName() {
+            const resultBox = document.getElementById('fieldResult');
+            const text = resultBox.textContent;
+            if (text && text !== 'يرجى اختيار الخيارات') {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('تم النسخ بنجاح!');
+                });
+            }
+        }
+
+        // Employment Logic
+        function showEmploymentName() {
+            const userName = document.getElementById('userName').value;
+            const userFieldCode = document.getElementById('userFieldCode').value;
+            const employment = document.getElementById('employment').value;
+            const resultBox = document.getElementById('employmentResult');
+            
+            const parts = [];
+            if (userName) parts.push(userName);
+            if (userFieldCode) parts.push(userFieldCode);
+            if (employment) parts.push(employment);
+            
+            const result = parts.join(' | ');
+            resultBox.textContent = result || 'يرجى إدخال الاسم والكود واختيار التوجيه';
+            resultBox.classList.add('show');
+        }
+
+        function copyEmploymentName() {
+            const resultBox = document.getElementById('employmentResult');
+            const text = resultBox.textContent;
+            if (text && text !== 'يرجى اختيار التوجيه') {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('تم النسخ بنجاح!');
+                });
+            }
+        }
+
+        // Report Logic
+        function addUnit(sectionId) {
+            if (!unitCounters[sectionId]) {
+                unitCounters[sectionId] = 0;
+            }
+            unitCounters[sectionId]++;
+
+            const section = document.getElementById(sectionId);
+            const unitDiv = document.createElement('div');
+            unitDiv.className = 'unit-item';
+            unitDiv.id = `${sectionId}-unit-${unitCounters[sectionId]}`;
+            unitDiv.innerHTML = `
+                <select id="${sectionId}-letter-${unitCounters[sectionId]}" style="width: 60px; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 1em;">
+                    <option value="">--</option>
+                    <option value="G" selected>G</option>
+                    <option value="H">H</option>
+                    <option value="P">P</option>
+                    <option value="E">E</option>
+                    <option value="A">A</option>
+                    <option value="M">M</option>
+                    <option value="R">R</option>
+                    <option value="S">S</option>
+                    <option value="F">F</option>
+                </select>
+                <input type="text" placeholder="كود الوحدة" id="${sectionId}-input-${unitCounters[sectionId]}" style="flex: 1;">
+                <button class="remove-unit" onclick="removeUnit('${sectionId}-unit-${unitCounters[sectionId]}')">حذف</button>
+            `;
+            section.appendChild(unitDiv);
+        }
+
+        function removeUnit(unitId) {
+            document.getElementById(unitId).remove();
+        }
+
+
+        function updateReport() {
+            const reportNumber = document.getElementById('reportNumber').value;
+            const timeFrom = document.getElementById('timeFrom').value;
+            const periodFrom = document.getElementById('periodFrom').value;
+            const timeTo = document.getElementById('timeTo').value;
+            const periodTo = document.getElementById('periodTo').value;
+
+            let report = `تم استلام التقرير الميداني لـكراج الميكانيك\n\n`;
+            report += `تقرير رقم ( ${reportNumber || '0'} )\n\n`;
+            
+            // تنسيق الوقت
+            const fromTime = timeFrom || '00:00';
+            const toTime = timeTo || '00:00';
+            const fromPeriod = periodFrom || 'ص';
+            const toPeriod = periodTo || 'ص';
+            
+            report += `من الساعه ${fromTime}  ( ${fromPeriod} )\n`;
+            report += `حتى الساعه ${toTime}  ( ${toPeriod} )\n\n`;
+
+            const sections = {
+                'garageLeader': 'قيادة الكراج',
+                'generalSupervisor': 'المشرف العام',
+                'areaSupervisors': 'مشرفين المناطق',
+                'operations': 'الموجه',
+                'deputyOperations': 'نائب الموجه',
+                'communications': 'مركز الاتصالات',
+                'ladiesAndApproved': 'المعتمدين',
+                'polito': 'بوليتو',
+                'sandy': 'ساندي',
+                'los': 'لوس',
+                'losPort': 'ميناء لوس'
+            };
+
+            // الأقسام التي تحتاج منشن
+            const mentionSections = ['garageLeader', 'generalSupervisor', 'areaSupervisors', 
+                                    'operations', 'deputyOperations', 'communications', 'ladiesAndApproved', 'losPort'];
+            
+            for (const [sectionId, sectionName] of Object.entries(sections)) {
+                const inputs = document.querySelectorAll(`#${sectionId} input[type="text"]`);
+                let sectionContent = '';
+                let hasContent = false;
+                
+                inputs.forEach(input => {
+                    const unitId = input.id;
+                    const unitNumber = unitId.split('-').pop();
+                    const letterSelect = document.getElementById(`${sectionId}-letter-${unitNumber}`);
+                    const letter = letterSelect ? letterSelect.value : '';
+                    const unitName = input.value.trim();
+                    
+                    // التحقق من وجود محتوى فعلي (يجب أن يكون هناك رقم على الأقل)
+                    // إذا كان هناك حرف فقط بدون رقم، لا يعتبر محتوى
+                    if (unitName && unitName.length > 0) {
+                        hasContent = true;
+                        // إضافة الشرطة في التنسيق (G-002)
+                        let fullUnit = letter ? `${letter}-${unitName}` : unitName;
+                        // إضافة @ للأقسام المحددة
+                        if (mentionSections.includes(sectionId) && fullUnit) {
+                            fullUnit = `@${fullUnit}`;
+                        }
+                        // إضافة سطر بين الوحدات
+                        if (sectionContent) sectionContent += '\n';
+                        sectionContent += fullUnit;
+                    }
+                });
+
+                // إذا لم يكن هناك محتوى أو كانت الخانات فارغة، اظهر "لا يوجد"
+                if (hasContent && sectionContent) {
+                    report += `${sectionName} : ${sectionContent}\n\n`;
+                } else {
+                    report += `${sectionName} : لا يوجد\n\n`;
+                }
+            }
+
+            const fleetCountValue = document.getElementById('fleetCount').value || '0';
+            report += `خدمات الاسطول :\n`;
+            report += `عدد / ${String(fleetCountValue).padStart(2, '0')}\n`;
+
+            const resultBox = document.getElementById('reportResult');
+            resultBox.textContent = report;
+            resultBox.classList.add('show');
+        }
+
+        function copyReport() {
+            // تحديث التقرير أولاً
+            updateReport();
+            
+            // انتظار قليل ثم نسخ
+            setTimeout(() => {
+                const resultBox = document.getElementById('reportResult');
+                const text = resultBox.textContent;
+                if (text) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        alert('تم نسخ التقرير بنجاح!');
+                    }).catch(err => {
+                        console.error('خطأ في النسخ:', err);
+                        alert('حدث خطأ في النسخ. يرجى المحاولة مرة أخرى.');
+                    });
+                } else {
+                    alert('لا يوجد تقرير للنسخ. يرجى تحديث التقرير أولاً.');
+                }
+            }, 100);
+        }
+
+        // إضافة خانة افتراضية لكل قسم عند تحميل الصفحة
+        function initializeDefaultUnits() {
+            const sections = ['garageLeader', 'generalSupervisor', 'areaSupervisors', 
+                            'operations', 'deputyOperations', 'communications', 
+                            'ladiesAndApproved', 'polito', 'sandy', 'los', 'losPort'];
+            
+            sections.forEach(sectionId => {
+                if (!unitCounters[sectionId]) {
+                    unitCounters[sectionId] = 0;
+                }
+                unitCounters[sectionId] = 1;
+                addUnit(sectionId);
+            });
+        }
+
+        // تحديث التقرير تلقائياً عند تغيير الفترة الزمنية
+        document.getElementById('periodFrom').addEventListener('change', function() {
+            if (document.getElementById('reportResult').classList.contains('show')) {
+                updateReport();
+            }
+        });
+
+        document.getElementById('periodTo').addEventListener('change', function() {
+            if (document.getElementById('reportResult').classList.contains('show')) {
+                updateReport();
+            }
+        });
+
+        // استدعاء الدالة عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', initializeDefaultUnits);
+    </script>
+</body>
+</html
